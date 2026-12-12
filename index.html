@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>SafeScope — Web Security Check</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--text:#edf3fb;--muted:#9fb0c5;--line:#26364c;--cyan:#55d6c2;--yellow:#f4c96b;--red:#ff7777;--green:#73d69a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2c,#080e18 65%);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:920px;margin:auto;padding:24px 16px 50px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#55d6c2,#4b8dff);display:grid;place-items:center;color:#07131d;font-weight:900;font-size:20px}.brand{font-size:20px;font-weight:800}.sub{color:var(--muted);font-size:12px}
+h1{font-size:27px;line-height:1.2;margin:14px 0 8px}.lead{color:var(--muted);line-height:1.6;margin:0 0 20px}
+.card{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 10px 30px #0002}
+label{display:block;font-weight:650;margin-bottom:8px}.row{display:flex;gap:9px}.row input{flex:1;min-width:0}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid #354861;background:#0b1422;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--cyan)}
+button{border:0;border-radius:11px;padding:13px 17px;font:700 14px system-ui;cursor:pointer;background:var(--cyan);color:#06151b}button.secondary{background:#26374d;color:var(--text);border:1px solid #3b506a}button:disabled{opacity:.5;cursor:wait}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}.notice{border-left:3px solid var(--yellow);padding:10px 12px;background:#f4c96b12;color:#e9d8a8;border-radius:7px;font-size:13px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.metric{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:13px}.metric b{display:block;font-size:20px;margin-bottom:3px}.metric span{font-size:12px;color:var(--muted)}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block;margin-bottom:4px}.desc{font-size:13px;color:var(--muted);line-height:1.5}.tag{white-space:nowrap;font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px;background:#26374d;color:#c7d5e6}.tag.good{background:#173d31;color:#8de2b0}.tag.warn{background:#493a1c;color:#ffdc86}.tag.info{background:#1c3651;color:#a9d5ff}
+h2{font-size:17px;margin:0 0 12px}.small{font-size:12px;color:var(--muted)}.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+footer{color:#8192a8;font-size:11px;text-align:center;margin-top:24px}
+@media(max-width:560px){.row{flex-direction:column}.grid{grid-template-columns:1fr 1fr}h1{font-size:23px}.card{padding:15px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">S</div><div><div class="brand">SafeScope</div><div class="sub">PASSIVE WEB SECURITY CHECKER · THAI</div></div></header>
+<h1>ตรวจสอบความปลอดภัยเว็บไซต์</h1>
+<p class="lead">ตรวจข้อมูลสาธารณะเบื้องต้นจาก URL โดยไม่ล็อกอิน ไม่ส่งข้อมูลฟอร์ม และไม่ทดลองโจมตีระบบ</p>
+<section class="card">
+<label for="target">URL เว็บไซต์</label>
+<div class="row"><input id="target" type="url" placeholder="https://example.com" autocomplete="url"><button id="scan">เริ่มตรวจสอบ</button></div>
+<div class="note">ใช้กับเว็บไซต์ที่คุณเป็นเจ้าของหรือได้รับอนุญาตให้ตรวจสอบเท่านั้น การตรวจนี้เป็นแบบ Passive และไม่ใช่การรับรองว่าปลอดภัย</div>
+</section>
+<div id="results" class="hidden">
+<section class="card"><h2>สรุปผล</h2><div class="grid">
+<div class="metric"><b id="host">—</b><span>โดเมนที่ตรวจสอบ</span></div>
+<div class="metric"><b id="protocol">—</b><span>โปรโตคอล URL</span></div>
+<div class="metric"><b id="dnsstatus">—</b><span>DNS A record</span></div>
+<div class="metric"><b id="checked">—</b><span>เวลาที่ตรวจสอบ</span></div>
+</div><div class="actions"><button class="secondary" id="download">ดาวน์โหลดรายงาน TXT</button><button class="secondary" id="copy">คัดลอกผล</button></div></section>
+<section class="card"><h2>รายการตรวจสอบ</h2><div id="checks"></div></section>
+<section class="card"><h2>ข้อจำกัดและขั้นตอนถัดไป</h2>
+<div class="notice">ผลนี้ตรวจได้เฉพาะข้อมูลที่เปิดเผยต่อสาธารณะผ่าน DNS-over-HTTPS และการตรวจรูปแบบ URL เท่านั้น ไม่ได้ตรวจ TLS certificate chain, HTTP security headers, หน้า Login, API ภายใน, ฐานข้อมูล หรือระบบเครดิต/ฝาก-ถอน</div>
+<p class="desc" style="margin-top:12px">หากต้องตรวจ HTTP headers หรือทดสอบ DAST ให้เจ้าของระบบอนุมัติขอบเขตและใช้ staging/test account ก่อน เครื่องมือสแกนแบบ Active อาจทำให้ระบบช้าหรือเกิดรายการธุรกรรมจริงได้</p></section>
+</div>
+<footer>SafeScope · Local browser tool · ไม่เก็บ URL หรือผลตรวจไว้บนเซิร์ฟเวอร์ของผู้จัดทำ</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let report='';
+function addCheck(title,status,desc,kind='info'){return {title,status,desc,kind}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function dnsQuery(name,type){
+ const u='https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type;
+ const r=await fetch(u,{headers:{'accept':'application/dns-json'}});
+ if(!r.ok) throw new Error('DNS query failed');
+ return await r.json();
+}
+$('scan').addEventListener('click',async()=>{
+ let raw=$('target').value.trim(); if(!raw){alert('กรุณาใส่ URL');return}
+ let url; try{url=new URL(raw.includes('://')?raw:'https://'+raw)}catch(e){alert('รูปแบบ URL ไม่ถูกต้อง');return}
+ if(!['http:','https:'].includes(url.protocol)){alert('รองรับเฉพาะ http และ https');return}
+ if(url.username||url.password){alert('อย่าใส่ชื่อผู้ใช้หรือรหัสผ่านใน URL');return}
+ $('scan').disabled=true;$('scan').textContent='กำลังตรวจ…';
+ const checks=[];
+ checks.push(addCheck('ใช้ HTTPS',url.protocol==='https:'?'พบ HTTPS':'ไม่ใช้ HTTPS',url.protocol==='https:'?'URL ใช้ HTTPS แต่เครื่องมือนี้ยังไม่ได้ตรวจสอบความถูกต้องของ certificate chain':'การเชื่อมต่อ HTTP ไม่มีการเข้ารหัสระหว่างเบราว์เซอร์กับเว็บไซต์',url.protocol==='https:'?'good':'warn'));
+ checks.push(addCheck('พอร์ต URL',url.port||'(ค่าเริ่มต้น)',url.port?'มีการระบุพอร์ตเอง ควรยืนยันว่าเป็นบริการที่ตั้งใจเปิดเผย':'ใช้พอร์ตเริ่มต้นตามโปรโตคอล','info'));
+ checks.push(addCheck('พารามิเตอร์ URL',url.search?'พบ query string':'ไม่พบ query string',url.search?'หลีกเลี่ยงการส่ง token, รหัสผ่าน หรือข้อมูลส่วนตัวผ่าน URL':'ไม่พบพารามิเตอร์ใน URL','info'));
+ checks.push(addCheck('Fragment',url.hash?'พบ fragment':'ไม่พบ fragment','ส่วน fragment หลัง # โดยทั่วไปไม่ถูกส่งไปยังเว็บเซิร์ฟเวอร์','info'));
+ let aRecords=[],aaaaRecords=[],dnsError='';
+ try{
+   const [a,aaaa]=await Promise.all([dnsQuery(url.hostname,'A'),dnsQuery(url.hostname,'AAAA')]);
+   aRecords=(a.Answer||[]).filter(x=>x.type===1).map(x=>x.data);
+   aaaaRecords=(aaaa.Answer||[]).filter(x=>x.type===28).map(x=>x.data);
+   const found=aRecords.length+aaaaRecords.length>0;
+   checks.push(addCheck('DNS A / AAAA',found?'พบ DNS record':'ไม่พบ A/AAAA record',found?'A: '+(aRecords.join(', ')||'—')+' | AAAA: '+(aaaaRecords.join(', ')||'—'):'อาจเป็นโดเมนที่ไม่มี record, DNS ปิดกั้น หรือบริการ DNS ตอบกลับไม่สำเร็จ',found?'good':'warn'));
+ }catch(e){dnsError=e.message;checks.push(addCheck('DNS A / AAAA','ตรวจไม่สำเร็จ','เบราว์เซอร์หรือเครือข่ายอาจบล็อก DNS-over-HTTPS','warn'))}
+ checks.push(addCheck('HTTP Security Headers','ยังไม่ได้ตรวจ','ต้องอ่าน response headers จากเซิร์ฟเวอร์โดยตรง เครื่องมือนี้ไม่ใช้ proxy ภายนอกและไม่ส่งคำขอ Active','info'));
+ checks.push(addCheck('Login / API / เครดิต','ยังไม่ได้ตรวจ','ต้องมีขอบเขตการทดสอบและบัญชีทดสอบที่ได้รับอนุญาต ห้ามทดลองกับบัญชีหรือธุรกรรมจริง','info'));
+ checks.push(addCheck('ช่องโหว่เชิงโจมตี','ยังไม่ได้ทดสอบ','ไม่มีการทดสอบ SQL injection, XSS, bypass, fuzzing หรือการโจมตีรูปแบบอื่น','info'));
+ $('host').textContent=url.hostname;$('protocol').textContent=url.protocol.replace(':','').toUpperCase();$('dnsstatus').textContent=(aRecords.length+aaaaRecords.length)?'พบ record':'ไม่ยืนยัน';$('checked').textContent=new Date().toLocaleString('th-TH');
+ $('checks').innerHTML=checks.map(c=>`<div class="item"><div><strong>${esc(c.title)}</strong><div class="desc">${esc(c.desc)}</div></div><span class="tag ${c.kind}">${esc(c.status)}</span></div>`).join('');
+ report='SAFESCOPE — PASSIVE WEB SECURITY REPORT\nURL: '+url.href+'\nDomain: '+url.hostname+'\nChecked: '+new Date().toISOString()+'\n\n'+checks.map(c=>c.title+' — '+c.status+'\n'+c.desc).join('\n\n')+'\n\nหมายเหตุ: รายงานนี้เป็นการตรวจแบบ Passive เบื้องต้น ไม่ใช่ผล Pentest และไม่ยืนยันว่าเว็บไซต์ปลอดภัย';
+ $('results').classList.remove('hidden');$('scan').disabled=false;$('scan').textContent='ตรวจอีกครั้ง';
+});
+$('download').addEventListener('click',()=>{const b=new Blob([report],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='safescope-report.txt';a.click();URL.revokeObjectURL(a.href)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report);alert('คัดลอกรายงานแล้ว')}catch(e){alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาดาวน์โหลดรายงานแทน')}});
+</script></body></html>
